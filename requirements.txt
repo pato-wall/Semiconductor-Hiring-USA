@@ -1,0 +1,10 @@
+pandas>=2.2
+python-calamine
+pyarrow
+numpy
+rapidfuzz
+matplotlib
+seaborn
+scikit-learn
+requests
+jupyter
