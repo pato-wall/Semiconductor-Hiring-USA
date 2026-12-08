@@ -1,75 +1,51 @@
 # Semiconductor Hiring in the USA
 
-Who do the world's largest semiconductor companies hire in the United States, for which roles, and at what pay?
-This project builds an original dataset from public U.S. government records and company career sites,
-and uses machine learning to answer that question.
+How hard is it to get a semiconductor company to sponsor your H-1B visa? I couldn't find reliable data, so I built my own
+from public U.S. government records for the top 100 semiconductor companies by market cap, fiscal years 2020 to 2026.
 
-## Research questions
+## Context
 
-1. How many H-1B positions does each company request per year (FY2020–FY2026), and how has that changed?
-2. Which role families are they hiring for: analog, digital, verification, physical design, process, software?
-3. What drives the offered salary?
-4. Which skills do current job postings ask for, and which ones are associated with higher pay?
+The H-1B is a work visa that only an employer can request, for a skilled worker with at least a bachelor's degree.
+It also lets the worker start the green card process right away.
 
-## Scope
+## Data
 
-- **Companies:** the 30 largest semiconductor companies by market capitalization as of November 2026
-  ([companiesmarketcap](https://companiesmarketcap.com/semiconductors/largest-semiconductor-companies-by-market-cap/)),
-  including their U.S. subsidiaries.
-- **Period:** U.S. federal fiscal years 2020–2026 (October 2019 – September 2026).
-- **Job postings:** a snapshot of open roles at the companies that publish on Workday.
+- **LCA, [U.S. Department of Labor](https://www.dol.gov/agencies/eta/foreign-labor/performance):** the Labor Condition
+  Application, the step an employer must complete before filing an H-1B petition. All quarterly files from FY2020 to FY2026.
+- **H-1B petitions, [USCIS](https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub):** the petitions
+  (Form I-129) the employer files once the LCA is certified, approved and denied per employer and year.
+- **Companies:** top 100 semiconductor companies by market cap, from
+  [companiesmarketcap](https://companiesmarketcap.com/semiconductors/largest-semiconductor-companies-by-market-cap/)
+  (29 Nov 2026).
 
-## Data sources
+The raw files are about 3 GB compressed, so only the cleaned datasets are included, in `data/processed/`.
 
-| Source | What it provides | Access |
-| --- | --- | --- |
-| [LCA disclosure data](https://www.dol.gov/agencies/eta/foreign-labor/performance), U.S. Department of Labor (OFLC) | Per application: employer, job title, SOC code, offered wage, wage level (I–IV), worksite, number of positions, new vs. continued employment | Excel files per fiscal year |
-| [H-1B Employer Data Hub](https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub), USCIS | Approved and denied petitions per employer and year, initial vs. continuing | CSV files per fiscal year |
-| Company career sites (Workday) | Per posting: title, location, description, salary range where pay-transparency laws apply | Public JSON endpoint |
+## Notebooks
 
-Raw data is not committed to this repository. See [Getting the data](#getting-the-data).
+1. `01_LCA.ipynb` builds the LCA dataset: 108,840 H-1B applications from the top-100 companies.
+2. `02_H-1B.ipynb` builds the USCIS petitions dataset: 731 rows (company entity × year).
+3. `03_Analysis.ipynb` analyzes both: job-title clustering, wage-level classification, salary regression and feature selection.
 
-## Repository structure
+## Main findings
 
-```
-config/           company list and employer-name matching rules
-data/raw/         downloaded source files (not tracked)
-data/processed/   cleaned datasets (not tracked)
-notebooks/        01_lca_build, 02_postings_build, 03_analysis_models
-reports/figures/  exported charts
-```
+- About **3,100 people per year** get their first H-1B at these companies (about 5,100 counting people who change
+  employer), and 98.7% of those petitions are approved.
+- **Wage levels II and III make up 72%** of the applications: jobs asking for roughly 3 to 4 years of experience.
+- Intel, Qualcomm and NVIDIA take 46% of the new H-1B visas. Marvell, which has an office in Córdoba, Argentina, is in
+  the top 15 and pays above the top-100 median.
+- Software, firmware and AI is the largest job family and the fastest growing one (17% to 23% of the applications).
 
-## Setup
+![H-1B approvals by petition type](reports/figures/h1b_approvals_by_type.png)
+
+## Run it
 
 ```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Getting the data
-
-1. From the [OFLC Performance Data page](https://www.dol.gov/agencies/eta/foreign-labor/performance), download
-   `LCA_Disclosure_Data_FY<year>_Q4.xlsx` for FY2020–FY2025 and the latest available file for FY2026
-   (not the "Appendix A" or "Worksite" files).
-2. Save them to `data/raw/lca/`.
-
-The first notebook checks that each Q4 file covers the full fiscal year.
-
-## Roadmap
-
-- [ ] `01_lca_build`: build the LCA dataset
-- [ ] `02_postings_build`: build the job postings snapshot
-- [ ] `03_analysis_models`: exploratory analysis, role classification, salary regression, skill selection
-
-## Limitations
-
-- An LCA is filed before a visa petition. It is not a visa and not a hire.
-- The data covers U.S. hiring of foreign workers only, not total employment.
-- Wages are offered base salaries, excluding equity and bonuses.
-- Job postings are a point-in-time snapshot and do not equal hires.
+`notebooks/03_Analysis.ipynb` only needs the files in `data/processed/`. To rebuild the datasets, download the raw
+files into `data/raw/LCAs/` and `data/raw/H-1B/` and run notebooks 01 and 02.
 
 ## About
 
-Final project for a machine learning course at Universidad Nacional del Sur (UNS), Argentina.
-Author: Patricio Wallace.
+Final project for the Machine Learning course at Universidad Nacional del Sur (UNS), Argentina. Author: Patricio Wallace.
