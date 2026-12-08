@@ -1,14 +1,11 @@
-# Data (downloaded or generated; too large for git)
+# Raw data (about 3 GB, not tracked; see README)
 data/raw/*
 !data/raw/.gitkeep
-data/processed/*
-!data/processed/.gitkeep
-*.xlsx
-*.parquet
-*.csv.gz
 
-# Allow small config tables
-!config/*.csv
+# Generated files
+*.pkl
+*.rar
+data/processed/company_match_review.xlsx
 
 # Python
 __pycache__/
